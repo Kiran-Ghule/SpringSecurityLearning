@@ -7,8 +7,12 @@ import com.learning.SpringSecurity.Repositories.PostRepository;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.sql.ast.tree.expression.XmlTableOrdinalityColumnDefinition;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +35,16 @@ public class PostServiceImpl implements PostService {
         Post post = modelMapper.map(postDTO, Post.class);
         post=postRepository.save(post);
         return modelMapper.map(post, PostDTO.class);
+    }
+
+    @Override
+    public ResponseEntity<List<PostDTO>> getAllPosts() {
+        List<Post> posts=postRepository.findAll();
+        List<PostDTO> postDTOList = posts.stream()
+                .map(post -> modelMapper.map(post,PostDTO.class))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(postDTOList);
+
     }
 
 
