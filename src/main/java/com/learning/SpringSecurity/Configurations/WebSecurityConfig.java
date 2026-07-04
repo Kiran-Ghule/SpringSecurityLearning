@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -23,7 +24,7 @@ public class WebSecurityConfig {
     public SecurityFilterChain securityChain(HttpSecurity httpSecurity) throws Exception {
             httpSecurity
                     .authorizeHttpRequests(auth-> auth
-                            .requestMatchers("/MediaPosts/All").permitAll()
+                            .requestMatchers("/MediaPosts/All","/auth/signup","/auth/login").permitAll()
                             .requestMatchers("/MediaPosts/**").hasRole("ADMIN")
                             .anyRequest().authenticated())
                     .csrf(csrfConfig -> csrfConfig.disable())
@@ -32,23 +33,28 @@ public class WebSecurityConfig {
          return  httpSecurity.build();
     }
 
-    @Bean
-    public UserDetailsService MyInMemoryUserDetailsManager() {
-        UserDetails Normaluser= User.withUsername("TheK")
-                .password(passwordEncoder().encode("TheK23"))
-                .roles("USER")
-                .build();
-
-        UserDetails adminUser= User.withUsername("admin")
-                .password(passwordEncoder().encode("pass"))
-                .roles("ADMIN")
-                .build();
-
-        return new InMemoryUserDetailsManager(adminUser,Normaluser);
-    }
+//    @Bean
+//    public UserDetailsService MyInMemoryUserDetailsManager() {
+//        UserDetails Normaluser= User.withUsername("TheK")
+//                .password(passwordEncoder().encode("TheK23"))
+//                .roles("USER")
+//                .build();
+//
+//        UserDetails adminUser= User.withUsername("admin")
+//                .password(passwordEncoder().encode("pass"))
+//                .roles("ADMIN")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(adminUser,Normaluser);
+//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
     }
 }
