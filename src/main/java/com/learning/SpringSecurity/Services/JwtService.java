@@ -27,7 +27,7 @@ public class JwtService {
         return key;
     }
 
-    public String getToken(User user) {
+    public String generateToken(User user) {
         return Jwts
                 .builder()
                 .subject(user.getId().toString())
