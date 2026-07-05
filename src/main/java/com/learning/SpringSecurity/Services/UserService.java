@@ -41,4 +41,14 @@ public class UserService implements UserDetailsService {
 
         return modelMapper.map(user2,UserDTO.class);
     }
+
+    public User findUserById(Long userId)
+    {
+        User user=userRepository.findById(userId).
+                orElseThrow(
+                        ()-> new ResourceNotFoundException("User not found with id: "+userId)
+                );
+
+        return user;
+    }
 }
