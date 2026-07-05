@@ -1,5 +1,8 @@
 package com.learning.SpringSecurity.Configurations;
 
+import com.learning.SpringSecurity.Filters.JwtAuthFilter;
+import com.learning.SpringSecurity.Services.JwtService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,20 +18,25 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class WebSecurityConfig {
+    private final JwtAuthFilter jwtAuthFilter;
 
     @Bean
     public SecurityFilterChain securityChain(HttpSecurity httpSecurity) throws Exception {
             httpSecurity
                     .authorizeHttpRequests(auth-> auth
                             .requestMatchers("/MediaPosts/All","/auth/signup","/auth/login").permitAll()
-                            .requestMatchers("/MediaPosts/**").hasRole("ADMIN")
+                            //.requestMatchers("/MediaPosts/**").hasRole("ADMIN")
                             .anyRequest().authenticated())
                     .csrf(csrfConfig -> csrfConfig.disable())
-                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
             //        .formLogin(Customizer.withDefaults());
          return  httpSecurity.build();
     }
@@ -48,10 +56,7 @@ public class WebSecurityConfig {
 //        return new InMemoryUserDetailsManager(adminUser,Normaluser);
 //    }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+
 
     @Bean
     public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration configuration) throws Exception {
