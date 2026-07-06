@@ -3,10 +3,12 @@ package com.learning.SpringSecurity.Services;
 import com.learning.SpringSecurity.DTO.SignUpDTO;
 import com.learning.SpringSecurity.DTO.UserDTO;
 import com.learning.SpringSecurity.Entities.User;
+import com.learning.SpringSecurity.Exceptions.AuthenticationFailedException;
 import com.learning.SpringSecurity.Exceptions.ResourceNotFoundException;
 import com.learning.SpringSecurity.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -31,7 +33,7 @@ public class UserService implements UserDetailsService {
     public UserDTO signup(SignUpDTO signUpDTO) {
         Optional<User> user = userRepository.findByEmail(signUpDTO.getEmail());
         if (user.isPresent()) {
-            throw new ResourceNotFoundException("User with email: "+signUpDTO.getEmail()+" already exists");
+            throw new AuthenticationFailedException("User with email: "+signUpDTO.getEmail()+" already exists");
         }
 
         User user1= modelMapper.map(signUpDTO, User.class);
@@ -46,7 +48,7 @@ public class UserService implements UserDetailsService {
     {
         User user=userRepository.findById(userId).
                 orElseThrow(
-                        ()-> new ResourceNotFoundException("User not found with id: "+userId)
+                        ()-> new BadCredentialsException("Exception :User not found with id: "+userId)
                 );
 
         return user;

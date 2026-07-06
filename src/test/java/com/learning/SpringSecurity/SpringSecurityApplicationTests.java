@@ -16,9 +16,9 @@ class SpringSecurityApplicationTests {
 
 	@Test
 	void contextLoads() {
-		User user = new User(2L,"mail@gmail.com","pass");
+		User user = new User(2L,"mail@gmail.com","pass","Raja");
 
-		String token = jwtService.getToken(user);
+		String token = jwtService.generateToken(user);
 
 		System.out.println(token);
 

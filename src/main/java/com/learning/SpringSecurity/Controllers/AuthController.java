@@ -32,6 +32,7 @@ public class AuthController {
     public ResponseEntity<String> login(@RequestBody LoginDTO loginDTO, HttpServletResponse response) {
         String token=authService.getLogin(loginDTO);
         Cookie cookie = new Cookie("token", token);
+        System.out.println("Controller hits");
         response.addCookie(cookie);
         return ResponseEntity.ok(token);
     }
