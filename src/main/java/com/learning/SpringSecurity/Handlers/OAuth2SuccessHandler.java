@@ -2,6 +2,7 @@ package com.learning.SpringSecurity.Handlers;
 
 import com.learning.SpringSecurity.Entities.User;
 import com.learning.SpringSecurity.Services.JwtService;
+import com.learning.SpringSecurity.Services.SessionService;
 import com.learning.SpringSecurity.Services.UserService;
 import io.jsonwebtoken.io.IOException;
 import jakarta.servlet.ServletException;
@@ -23,6 +24,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     private final JwtService jwtService;
     private final UserService userService;
+    private final SessionService sessionService;
 
     @Value("${deploy.env}")
     private  String env;
@@ -46,14 +48,12 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         String accessToken= jwtService.generateAccessToken(user);
         String refreshToken= jwtService.generateRefreshToken(user);
+        sessionService.generateSession(user,accessToken);
 
         Cookie cookie = new Cookie("refreshToken", refreshToken);
         cookie.setHttpOnly(true);
         cookie.setSecure("production".equals(env));
         httpServletResponse.addCookie(cookie);
-
-        logger.info(accessToken);
-
         String frontEndUrl="http://localhost:8080/home.html?token="+accessToken;
 
         httpServletResponse.sendRedirect(frontEndUrl);
