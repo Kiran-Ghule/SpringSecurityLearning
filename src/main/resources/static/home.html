@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        #status {
+            margin-top: 20px;
+            color: green;
+        }
+
+        .token {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f1f1f1;
+            word-break: break-all;
+            text-align: left;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Welcome 🎉</h1>
+
+    <p>Google Login Successful</p>
+
+    <div id="status"></div>
+
+    <div id="token" class="token"></div>
+</div>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+
+    const accessToken = params.get("token");
+
+    if (accessToken) {
+        document.getElementById("status").innerText =
+            "JWT token received successfully.";
+
+        document.getElementById("token").innerText =
+            accessToken;
+
+        // Store token for API requests
+        localStorage.setItem("accessToken", accessToken);
+
+        // Remove token from URL
+        window.history.replaceState({}, document.title, "/home.html");
+
+    } else {
+        document.getElementById("status").innerText =
+            "No access token found.";
+        document.getElementById("status").style.color = "red";
+    }
+</script>
+
+</body>
+</html>

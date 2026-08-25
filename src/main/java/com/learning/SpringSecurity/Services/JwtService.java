@@ -29,14 +29,24 @@ public class JwtService {
         return key;
     }
 
-    public String generateToken(User user) {
+    public String generateAccessToken(User user) {
         return Jwts
                 .builder()
                 .subject(user.getId().toString())
                 .claim("Email",user.getEmail())
                 .claim("Roles", Set.of("Admin","User"))
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis()+1000*60))
+                .expiration(new Date(System.currentTimeMillis()+1000L*60*10))
+                .signWith(getSecretKey())
+                .compact();
+    }
+
+    public String generateRefreshToken(User user) {
+        return Jwts
+                .builder()
+                .subject(user.getId().toString())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis()+1000L*60*60*24*30*6))
                 .signWith(getSecretKey())
                 .compact();
     }
@@ -48,7 +58,7 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload();
 
-        return Long.parseLong(claims.getSubject());
+        return Long.valueOf(claims.getSubject());
     }
 
 }

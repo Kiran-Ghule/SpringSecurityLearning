@@ -1,6 +1,7 @@
 package com.learning.SpringSecurity.Configurations;
 
 import com.learning.SpringSecurity.Filters.JwtAuthFilter;
+import com.learning.SpringSecurity.Handlers.OAuth2SuccessHandler;
 import com.learning.SpringSecurity.Services.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -18,17 +19,22 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class WebSecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
+    private final OAuth2SuccessHandler oAuth2SuccessHandler;
 
     @Bean
     public SecurityFilterChain securityChain(HttpSecurity httpSecurity) throws Exception {
             httpSecurity
                     .authorizeHttpRequests(auth-> auth
-                            .requestMatchers("/MediaPosts/All","/auth/signup","/auth/login").permitAll()
+                            .requestMatchers("/MediaPosts/All","/auth/**","/home.html").permitAll()
                             //.requestMatchers("/MediaPosts/**").hasRole("ADMIN")
                             .anyRequest().authenticated())
                     .csrf(csrfConfig -> csrfConfig.disable())
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                    .oauth2Login(oauth2LoginConfig ->
+                            oauth2LoginConfig.failureUrl("/login?error=true")
+                                    .successHandler(oAuth2SuccessHandler)
+                    );
 
             //        .formLogin(Customizer.withDefaults());
          return  httpSecurity.build();

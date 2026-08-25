@@ -44,6 +44,15 @@ public class UserService implements UserDetailsService {
         return modelMapper.map(user2,UserDTO.class);
     }
 
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
+    }
+
+    public User save(User user)
+    {
+        return userRepository.save(user);
+    }
+
     public User findUserById(Long userId)
     {
         User user=userRepository.findById(userId).

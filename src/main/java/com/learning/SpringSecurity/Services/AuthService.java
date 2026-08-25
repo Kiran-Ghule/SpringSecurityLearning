@@ -1,6 +1,7 @@
 package com.learning.SpringSecurity.Services;
 
 import com.learning.SpringSecurity.DTO.LoginDTO;
+import com.learning.SpringSecurity.DTO.LoginResponseDTO;
 import com.learning.SpringSecurity.Entities.User;
 import com.learning.SpringSecurity.Exceptions.AuthenticationFailedException;
 import lombok.RequiredArgsConstructor;
@@ -17,12 +18,13 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @RequiredArgsConstructor
 
 public class AuthService {
+    private final UserService userService;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     @Autowired
     private HandlerExceptionResolver handlerExceptionResolver;
 
-    public String getLogin(LoginDTO loginDTO)
+    public LoginResponseDTO getLogin(LoginDTO loginDTO)
     {
         try {
 
@@ -31,7 +33,9 @@ public class AuthService {
 
             User user = (User) authentication.getPrincipal();
 
-            return jwtService.generateToken(user);
+            String accessToken= jwtService.generateAccessToken(user);
+            String refreshToken= jwtService.generateRefreshToken(user);
+            return new LoginResponseDTO(user.getId(),accessToken,refreshToken);
         }
         catch (AuthenticationException ex) {
             throw new AuthenticationFailedException(ex.getLocalizedMessage()) {
@@ -39,5 +43,13 @@ public class AuthService {
         }
 
 
+    }
+
+    public LoginResponseDTO refreshToken(String refreshToken) {
+        Long userId = jwtService.getUserId(refreshToken);
+        User user = userService.findUserById(userId);
+
+        String accessToken= jwtService.generateAccessToken(user);
+        return new LoginResponseDTO(user.getId(),accessToken,refreshToken);
     }
 }

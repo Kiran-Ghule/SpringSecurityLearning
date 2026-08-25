@@ -33,6 +33,7 @@ public class PostServiceImpl implements PostService {
     @Override
     public PostDTO createPost(PostDTO postDTO) {
         Post post = modelMapper.map(postDTO, Post.class);
+        System.out.println(post);
         post=postRepository.save(post);
         return modelMapper.map(post, PostDTO.class);
     }

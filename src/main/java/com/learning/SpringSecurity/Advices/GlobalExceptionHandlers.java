@@ -38,10 +38,10 @@ public class GlobalExceptionHandlers {
     public ResponseEntity<ApiError> handleJwtException(JwtException ex){
         ApiError apiError = ApiError.builder()
                 .message(ex.getLocalizedMessage())
-                .status(HttpStatus.UNAUTHORIZED)
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .subErrors(null)
                 .build();
-        return new ResponseEntity<>(apiError, HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(apiError, HttpStatus.INTERNAL_SERVER_ERROR);
 
     }
 
