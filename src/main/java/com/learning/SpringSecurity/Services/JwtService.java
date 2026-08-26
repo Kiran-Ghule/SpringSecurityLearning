@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import javax.management.relation.Role;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Set;
@@ -35,7 +34,7 @@ public class JwtService {
                 .builder()
                 .subject(user.getId().toString())
                 .claim("Email",user.getEmail())
-                .claim("Roles", Set.of("Admin","User"))
+                .claim("Roles",user.getRoles().toString())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis()+1000L*60*10))
                 .signWith(getSecretKey())

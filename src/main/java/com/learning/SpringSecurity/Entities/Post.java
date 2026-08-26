@@ -1,7 +1,9 @@
 package com.learning.SpringSecurity.Entities;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
+@Data
 @Entity
 public class Post {
 

@@ -5,6 +5,7 @@ import com.learning.SpringSecurity.Entities.Post;
 import com.learning.SpringSecurity.Exceptions.ResourceNotFoundException;
 import com.learning.SpringSecurity.Repositories.PostRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.sql.ast.tree.expression.XmlTableOrdinalityColumnDefinition;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-
+@Slf4j
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
@@ -32,8 +33,10 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public PostDTO createPost(PostDTO postDTO) {
+        log.info("Service of Post Creations");
         Post post = modelMapper.map(postDTO, Post.class);
-        System.out.println(post);
+        log.info(post.toString());
+
         post=postRepository.save(post);
         return modelMapper.map(post, PostDTO.class);
     }

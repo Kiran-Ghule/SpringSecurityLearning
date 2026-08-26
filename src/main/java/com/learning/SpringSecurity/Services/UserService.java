@@ -30,7 +30,7 @@ public class UserService implements UserDetailsService {
         return userRepository.findByEmail(username).orElseThrow(()-> new ResourceNotFoundException("User not found with email: "+username));
     }
 
-    public UserDTO signup(SignUpDTO signUpDTO) {
+    public SignUpDTO signup(SignUpDTO signUpDTO) {
         Optional<User> user = userRepository.findByEmail(signUpDTO.getEmail());
         if (user.isPresent()) {
             throw new AuthenticationFailedException("User with email: "+signUpDTO.getEmail()+" already exists");
@@ -41,7 +41,7 @@ public class UserService implements UserDetailsService {
         user1.setPassword(passwordEncoder.encode(signUpDTO.getPassword()));
         User user2=userRepository.save(user1);
 
-        return modelMapper.map(user2,UserDTO.class);
+        return modelMapper.map(user2,SignUpDTO.class);
     }
 
     public User getUserByEmail(String email) {
